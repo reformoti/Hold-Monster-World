@@ -278,34 +278,56 @@
     top:var(--beta-hud-top);
     right:var(--beta-hud-inset);
     left:auto;
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    align-items:stretch;
-    gap:8px;
-    width:clamp(280px,23vw,350px);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:auto;
     z-index:5;
   }
-  .hud-menu .hud-round:not([hidden]) { width:100%;min-height:48px; }
-  .hud-menu .hud-button-label { font-size:12px; }
-  .hud-menu #pvpMenu { font:700 13px/1.35 var(--ui-font);white-space:normal; }
-  .hud-side {
-    box-sizing:border-box;
-    top:calc(var(--beta-hud-top) + 160px);
-    right:auto;
-    left:var(--beta-hud-inset);
-    width:272px;
+  .hud-menu .hud-round:not([hidden]) {
     display:grid;
-    grid-template-columns:minmax(0,1fr);
-    gap:9px;
-    padding:12px;
-    border:1px solid var(--beta-line);
-    border-radius:8px;
-    background:#173234ed;
-    box-shadow:var(--beta-shadow);
-    z-index:4;
+    grid-template-columns:1fr;
+    grid-template-rows:1fr;
+    justify-items:center;
+    width:42px;
+    height:42px;
+    min-height:42px;
+    flex:0 0 42px;
+    padding:6px!important;
+    border:3px solid #858a88!important;
+    border-radius:50%!important;
+    background:radial-gradient(circle at 45% 33%,#474c4a,#20282b 60%,#11191c 65%)!important;
+    color:var(--beta-gold)!important;
+    box-shadow:0 0 0 2px #1b2021,inset 0 0 0 2px #cecfac44,inset 0 3px 7px #05080ac7,0 4px 7px #020709a8;
   }
-  .hud-side::before { content:'ПЕРСОНАЖ';color:var(--beta-gold);font:700 11px/1.3 var(--ui-font);letter-spacing:.12em; }
-  .hud-side .hud-round:not([hidden]) { width:100%;min-height:52px; }
+  .hud-menu .hud-round:hover:not(:disabled) {
+    border-color:var(--beta-gold)!important;
+    box-shadow:0 0 0 2px #242522,inset 0 0 9px var(--hud-glow),0 0 16px var(--hud-glow);
+  }
+  .hud-menu .hud-round:is(.pvp-active,[aria-pressed=true]) { border-color:var(--beta-gold)!important; }
+  .hud-menu .hud-round>.item-icon,
+  .hud-menu .hud-round>.hud-symbol { width:24px;height:24px; }
+  .hud-menu .hud-button-label { display:none; }
+  .hud-menu .hud-round kbd {
+    position:absolute;
+    grid-column:auto;
+    grid-row:auto;
+    right:-5px;
+    bottom:-8px;
+    min-width:17px;
+    min-height:17px;
+    padding:0 3px;
+    font:700 9px/15px var(--ui-font);
+  }
+  .hud-menu .hud-round #freeTalentPoints:not(:empty) {
+    right:-6px;
+    top:-7px;
+    min-width:19px;
+    height:19px;
+    padding:1px 3px;
+    border-radius:50%;
+    font:700 10px/15px var(--ui-font);
+  }
 
   /* Right-hand economy and quest rail, separate from the navigation. */
   .world-coins:not([hidden]) {
@@ -454,7 +476,7 @@
   .hud-minimap:not([hidden]) {
     box-sizing:border-box;
     right:calc(var(--beta-hud-inset) + 36px);
-    bottom:152px;
+    bottom:58px;
     width:clamp(148px,12vw,174px);
     height:clamp(148px,12vw,174px);
     padding:6px!important;
@@ -770,12 +792,10 @@
   .world-hud .mana-bar { height:20px; }
   .world-hud .xp-bar { height:18px; }
   .world-hud #heroHp { line-height:20px; }
-  .hud-side { top:calc(var(--beta-hud-top) + 142px);gap:7px;padding:9px; }
-  .hud-side .hud-round:not([hidden]) { min-height:46px; }
   .hud-tracker:not([hidden]) { max-height:min(156px,calc(100dvh - 474px));padding:12px 14px; }
   .hud-tracker strong { font-size:18px!important; }
   .hud-tracker small { margin-top:8px;padding-top:7px; }
-  .hud-minimap:not([hidden]) { width:132px;height:132px;bottom:68px; }
+  .hud-minimap:not([hidden]) { width:132px;height:132px;bottom:48px; }
   .world-actions { bottom:18px;padding:8px; }
   .world-actions>button:not([hidden]) { height:60px;min-height:60px; }
   .hud-utility { bottom:112px; }

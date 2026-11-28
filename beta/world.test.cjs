@@ -17,6 +17,14 @@ test('canonical full UI boots and renders all clusters with software 3D without 
  const env={document,console,performance,Intl,URL,URLSearchParams,location:{href:'http://localhost/beta/full/',search:'',origin:'http://localhost',pathname:'/beta/full/'},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},sessionStorage:{getItem:()=>null,removeItem:noop},devicePixelRatio:1,innerWidth:1000,innerHeight:660,matchMedia:()=>({matches:false,addEventListener:noop}),Blob,requestAnimationFrame:fn=>{pending.push(fn);return pending.length;},cancelAnimationFrame:noop,setTimeout:()=>1,clearTimeout:noop,setInterval:()=>1,clearInterval:noop,addEventListener:noop,dispatchEvent:noop,CustomEvent:window.CustomEvent,ResizeObserver:class{observe(){}},Audio:class{addEventListener(){}pause(){}load(){}play(){return Promise.resolve();}},getComputedStyle:()=>({getPropertyValue:()=>'',display:'block'})};env.NodeFilter={SHOW_ELEMENT:1,SHOW_TEXT:4};env.Node=window.Node;env.Element=window.Element;env.HTMLElement=window.HTMLElement;env.MutationObserver=window.MutationObserver;env.window=env;env.navigator={userAgent:'test desktop',hardwareConcurrency:4};const context=vm.createContext(env);
  let oreSnapshot;for(const match of document.querySelectorAll('script[src]')){const src=match.getAttribute('src').split('?')[0],file=path.resolve(__dirname,src);if(src==='resource-layout.js')oreSnapshot=env.BrukRealmsData.NODES.map(n=>({id:n.id,type:n.type,cluster:env.BrukRealmsData.clusterOf(n)}));vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});}
  assert(env.HoMoWBetaRuntime);
+ assert.equal(document.querySelector('.hud-side'),null);
+ for(const id of ['inventoryAction','masteryAction','mapAction','hudSettings','pvpMenu']){
+   const button=document.getElementById(id);assert.equal(button.parentElement,document.querySelector('.hud-menu'));
+   assert(button.getAttribute('aria-label'));assert(button.title);assert(button.querySelector('.item-icon,.hud-symbol'));
+ }
+ for(const [button,dialog,close] of [['inventoryAction','inventoryDialog','closeInventory'],['masteryAction','masteryDialog','closeMastery'],['mapAction','mapDialog','closeMap'],['hudSettings','settingsDialog','closeSettings']]){
+   document.getElementById(button).click();assert(document.getElementById(dialog).open);document.getElementById(close).click();assert(!document.getElementById(dialog).open);
+ }
  for(const kind of Object.keys(R.FAMILIES)){for(const skill of R.SKILL_CHOICES[kind]){const sample=new env.HoMoWFull.World();sample.state.weaponKind=kind;sample.state.weaponSkills[kind]=skill.id;sample.state.mana=100;sample.aimTarget={x:sample.state.x+90,y:sample.state.y};const enemy=sample.monsters[0];enemy.x=sample.state.x+65;enemy.y=sample.state.y;enemy.alive=true;assert(sample.skill().ok,kind+':'+skill.id);}}
  const {world,scene}=env.HoMoWBetaRuntime;assert.equal(world.monsters.filter(m=>m.encounterSlot===undefined).length,141+env.HoMoWMaze.plainSpawns.length);assert.equal(world.nodes.length,190);
  const betaR=env.BrukRealms;
@@ -610,6 +618,13 @@ test('billboard formats session seconds as Ukrainian days hours and minutes only
  const {env,document}=await betaPanelHarness(),w=new World(),cases=[[0,'менше хвилини'],[59,'менше хвилини'],[60,'1 хвилина'],[120,'2 хвилини'],[300,'5 хвилин'],[1260,'21 хвилина'],[3600,'1 година'],[3660,'1 година 1 хвилина'],[86400,'1 день'],[172800,'2 дні'],[586439,'6 днів 18 годин 53 хвилини'],[31536000,'365 днів']],boards={session:cases.map(([value],i)=>({name:'Player '+i,value})),money:[{name:'Rich',value:123456}]},network={leaderboard:async()=>({boards}),command(){}};
  const ui=env.HoMoWCommunity.mount(w,network,{clearKeys(){},focus(){},notice(){}});Object.assign(w.state,env.BrukRealms.BILLBOARD);ui.openBoard();await new Promise(resolve=>setImmediate(resolve));document.querySelector('[data-ranking=session]').click();
  assert.equal(document.querySelector('[data-ranking=session]').textContent,'Нон-стоп · час');assert.deepEqual([...document.querySelectorAll('.ranking-row>b')].map(n=>n.textContent),cases.map(([,text])=>text));document.querySelector('[data-ranking=money]').click();assert.equal(document.querySelector('.ranking-row>b').textContent,(123456).toLocaleString('uk-UA'));
+});
+
+test('compact HUD release updates beta asset versions without restoring the left character rail',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),release=fs.readFileSync(path.join(__dirname,'release.js'),'utf8'),build=fs.readFileSync(path.join(__dirname,'build.py'),'utf8'),hud=fs.readFileSync(path.join(__dirname,'hud.js'),'utf8');
+ const version=build.match(/VERSION = '([^']+)'/)[1];assert(release.includes("version:'"+version+"'"));assert(html.includes('3D-бета '+version));
+ for(const match of html.matchAll(/(?:src|href)="([^"/?]+\.(?:js|css))\?v=([^"?#]+)/g))assert.equal(match[2],version,match[1]);
+ assert(!hud.includes('hud-side'));assert(!hud.includes('side.append(b)'));
 });
 
 test('inventory detail stays in normal flow below nonshrinking equipment and bag columns',()=>{

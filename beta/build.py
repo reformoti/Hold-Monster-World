@@ -4,7 +4,7 @@ import re
 import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-VERSION = '0.21.0'
+VERSION = '0.21.1'
 
 def replace_once(text, old, new):
     if text.count(old) != 1:
@@ -183,7 +183,7 @@ const apply=()=>{stockQuery=search.value;stockCategory=select.value;stockAvailab
     (HERE / 'music.js').write_text(music)
     html = re.sub(r'src="../homow-music\.js[^"]*"', 'src="music.js?v='+VERSION+'"', html)
     html = re.sub(r'src="../release\.js[^"]*"', 'src="release.js?v='+VERSION+'"', html)
-    (HERE / 'release.js').write_text("window.BrukRelease=Object.freeze({version:'"+VERSION+"',date:'2026-11-26',name:'3D-бета'});document.querySelectorAll('[data-game-version]').forEach(el=>el.textContent='v"+VERSION+" · БЕТА');document.title='HoMoW · 3D-бета "+VERSION+"';\n")
+    (HERE / 'release.js').write_text("window.BrukRelease=Object.freeze({version:'"+VERSION+"',date:'2026-11-28',name:'3D-бета'});document.querySelectorAll('[data-game-version]').forEach(el=>el.textContent='v"+VERSION+" · БЕТА');document.title='HoMoW · 3D-бета "+VERSION+"';\n")
     inventory = (ROOT / 'homow-inventory.js').read_text()
     start = inventory.index('function preview(')
     end = inventory.index('function change(', start)
@@ -208,6 +208,8 @@ const load=el('progress','pack-load');load.max=R.capacity(s);load.value=R.weight
     (HERE / 'inventory.js').write_text(inventory)
     html = re.sub(r'src="../homow-inventory\.js[^"]*"', 'src="inventory.js?v='+VERSION+'"', html)
     hud = (ROOT / 'realms-hud.js').read_text()
+    hud = replace_once(hud, "const side=document.createElement('nav');side.className='hud-side';side.setAttribute('aria-label','Персонаж і навички');body.append(side);", '')
+    hud = replace_once(hud, "else if(['inventoryAction','masteryAction'].includes(id))side.append(b);else nav.append(b);", 'else nav.append(b);')
     hud = replace_once(hud, "if(hotkey){const k=document.createElement('kbd');", "const labelNode=document.createElement('span');labelNode.className='hud-button-label';labelNode.textContent=label;b.append(labelNode);if(hotkey){const k=document.createElement('kbd');")
     (HERE / 'hud.js').write_text(hud)
     html = re.sub(r'src="../realms-hud\.js[^"]*"', 'src="hud.js?v='+VERSION+'"', html)
@@ -249,7 +251,7 @@ const r=R.RESOURCES[selected],entries=groups.get(groupOf(selected,r));if(entries
     ui = replace_once(ui, 'M.decorate(A,R);', 'M.decorate(A,R);window.HoMoWArmoryIcons.install(A,R);')
     ui = replace_once(ui, "$('abilityAction').title='R · '+ability.name+' · '+ability.description;", "$('abilityAction').title='R · '+ability.name+' · '+ability.description;$('abilityAction').querySelector('small').firstChild.textContent=ability.name+' ';$('abilityAction').setAttribute('aria-label',ability.name);" )
     ui = replace_once(ui, "document.querySelector('.world-actions').append(mountAction);", "document.querySelector('.hud-utility').append(mountAction);" )
-    ui = replace_once(ui, "let activityAt=0;", "for(const button of document.querySelectorAll('.hud-round')){if(button.querySelector('.hud-button-label'))continue;const text=document.createElement('span');text.className='hud-button-label';text.textContent=button.getAttribute('aria-label')||button.title;button.append(text);}let activityAt=0;" )
+    ui = replace_once(ui, "let activityAt=0;", "for(const button of document.querySelectorAll('.hud-round')){if(button.id==='pvpMenu'){button.replaceChildren();button.insertAdjacentHTML('afterbegin',A.icon('sword'));}if(button.querySelector('.hud-button-label'))continue;const text=document.createElement('span');text.className='hud-button-label';text.textContent=button.getAttribute('aria-label')||button.title;button.append(text);}let activityAt=0;" )
     ui = replace_once(ui, "KEY='brukivka_realms_v1'", "KEY='homow_beta_full_v1'")
     ui = ui.replace("const raw=localStorage.getItem(KEY);", "const raw=localStorage.getItem(KEY)||localStorage.getItem('brukivka_realms_v1');")
     ui = ui.replace("if(raw&&saved.schema!==2&&!localStorage.getItem('brukivka_realms_backup_v1'))localStorage.setItem('brukivka_realms_backup_v1',raw);", '')
