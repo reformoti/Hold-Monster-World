@@ -1,1 +1,1 @@
-window.BrukRelease=Object.freeze({version:'0.21.1',date:'2026-11-28',name:'3D-бета'});document.querySelectorAll('[data-game-version]').forEach(el=>el.textContent='v0.21.1 · БЕТА');document.title='HoMoW · 3D-бета 0.21.1';
+window.BrukRelease=Object.freeze({version:'0.22.0',date:'2026-11-29',name:'3D-бета'});document.querySelectorAll('[data-game-version]').forEach(el=>el.textContent='v0.22.0 · БЕТА');document.title='HoMoW · 3D-бета 0.22.0';

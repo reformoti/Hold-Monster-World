@@ -626,6 +626,13 @@ test('compact HUD release updates beta asset versions without restoring the left
  for(const match of html.matchAll(/(?:src|href)="([^"/?]+\.(?:js|css))\?v=([^"?#]+)/g))assert.equal(match[2],version,match[1]);
  assert(!hud.includes('hud-side'));assert(!hud.includes('side.append(b)'));
 });
+test('HUD size and position options exist while the region plaque and save footer stay hidden',()=>{
+ const hud=fs.readFileSync(path.join(__dirname,'hud.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'world.css'),'utf8'),ui=fs.readFileSync(path.join(__dirname,'client.js'),'utf8');
+ for(const token of ['hudScale','hudMoveMode','hudLayoutReset','homow_beta_hud_v1','hud-editing','hud-free'])assert(hud.includes(token),token);
+ assert(css.includes('#worldRegion,#worldSaveState{display:none!important}'));assert(css.includes('--hud-scale'));
+ assert(/function notice\(text\)\{if\(\/торговий день\|котирування ресурсів\/i\.test\(text\)\)return;/.test(ui));
+ assert(!ui.includes("'Прогрес збережено · v'"));assert(ui.includes("notice('Браузер не зберіг прогрес.');"));
+});
 
 test('inventory detail stays in normal flow below nonshrinking equipment and bag columns',()=>{
  const css=fs.readFileSync(path.join(__dirname,'inventory.css'),'utf8'),rules=[...css.matchAll(/#inventoryDialog \.pack-detail\{([^}]+)\}/g)].map(m=>m[1]);
