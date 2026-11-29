@@ -15,10 +15,23 @@ function panel(b,slot,outline,peak){
  }
 }
 const trim=(b,slot,points,r)=>{for(let i=1;i<points.length;i++)b.beam(slot,points[i-1],points[i],r,r,4);};
-function torso(b,kind){
+function torso(builder,kind,female){
+ const b=Object.create(builder);
+ if(female){
+   const fit=([x,y,z])=>{
+     const waist=Math.max(0,1-Math.abs(y-37)/10),hips=Math.max(0,1-Math.abs(y-29)/10);
+     return [x*(1-.10*waist+.16*hips),y,z*(1-.05*waist+.06*hips)];
+   };
+   b.triangle=(slot,a,c,d)=>builder.triangle(slot,fit(a),fit(c),fit(d));
+ }
  const plate=kind==='plate',leather=kind==='leather',bare=kind==='body';
  b.rings(bare?'skin':'under',[[30,8.1,5.9],[36,8.8,6.3],[41,9.8,6.5],[48,13.1,7.5],[53.5,14,7.1],[57,10.6,6],[59,5.1,4.8]],8);
  b.rings('trouser',[[27,8.3,6],[30,10.2,6.7],[34.8,9.6,7],[36,8.4,6]],8);
+ if(female&&bare){
+   b.rings('under',[[39,8.7,6.7],[44,9.1,7],[49.8,12,8.6],[53,12.6,8],[55,10.8,7]],8);
+   b.rings('trouser',[[27,10.1,7],[31,11,7.4],[35,9.1,6.9]],8);
+   return;
+ }
  if(bare){
    for(const d of [-1,1]){
      const chest=[[d*.6,48,7.1],[d*6.6,47.6,7.2],[d*12.1,51.5,4.9],[d*11,54.4,5.6],[d*3,55.4,6.3],[d*.5,53.6,6.8]];
@@ -49,7 +62,13 @@ function torso(b,kind){
    b.rings('robe',[[31,12,8.1],[37,9.6,6.9],[50,13.5,8],[55.2,13.3,7.5],[57.8,8.4,5.9]],8);
    for(const d of [-1,1])trim(b,'linen',[[d*6.4,57.5,6],[d*4,52,8.1],[d*1.5,47,8]],1.1);
  }
- const length=plate?20:leather?12:25;
+ if(leather||kind==='cloth'){
+   const mage=!leather;
+   b.rings(mage?'linen':'under',[[53,14,7.8],[56,15,8.3],[59.8,8,6.3],[61,5,5]],8);
+   trim(b,mage?'gold':'ochre',[[-10,56,6],[-4,52,8.8],[1,48,8.8],[7,41,7.2]],1.2);
+   panel(b,mage?'under':'ochre',[[-5,34,8],[6,34,8],[8,13,9],[1,9,10],[-7,14,9]],[0,25,11]);
+ }
+ const length=plate?20:leather?22:24;
  for(const d of [-1,1]){
    const skirt=[[d*.45,35.4,7.65],[d*9.1,34.7,5.95],[d*13.4,35-length*.72,6.85],[d*8.2,35-length,9.1],[d*1.9,35-length*.57,9.6]];
    panel(b,plate?'ivory':leather?'leather':'robe',skirt,[d*6.9,31-length*.31,10.2]);
@@ -87,7 +106,7 @@ function head(b,look,headgear){
    panel(b,'hair',[[-5.7,67.6,4.2],[-3.3,65.55,5.9],[-1.4,65.1,6.7],[1.5,65.1,6.7],[3.55,65.5,5.9],[5.7,67.6,4.2],[4.6,63,5.2],[.8,y,6.0],[-3.7,62.1,5.5]],[0,63.9,7.4]);
  }
  if(hood){
-   const cloth=headgear==='hunter_hood'?'accent':'robe';
+   const cloth=headgear==='hunter_hood'?'leather':'robe';
    b.rings(cloth,[[73.8,8.25,7.65,0,-.5],[76.8,8,7.9,0,-.2],[80,5.6,5.95,0,-.8],[83,1.3,1.8,0,-2.4]],8);
    for(const d of [-1,1])b.rings(cloth,[[61.4,2.3,4,d*6.6,-2.4],[69.3,2.55,5,d*6.9,-1.75],[74.5,2.1,4.5,d*6.35,-1.05]],6);
    return;
@@ -133,10 +152,10 @@ function leg(b,kind,part,feet){
 function arm(b,kind,part,side){
  const plate=kind==='plate',bare=kind==='body',coat=kind==='cloth'?'robe':'leather';
  if(part==='upper'){
-   b.rings(bare||kind==='leather'?'skin':plate?'under':coat,[[0,3.0,3.25],[.3,3.8,4.0],[.62,4.45,4.32],[.86,4.25,4.2],[1,3.75,3.7]],7);return;
+   b.rings(bare?'skin':plate?'under':coat,[[0,3.0,3.25],[.3,3.8,4.0],[.62,4.45,4.32],[.86,4.25,4.2],[1,3.75,3.7]],7);return;
  }
  if(part==='lower'){
-   b.rings(bare||kind==='leather'?'skin':plate?'under':coat,[[0,2.3,2.55],[.2,2.9,2.75],[.68,3.72,3.62],[1,3.15,3.15]],7);
+   b.rings(bare?'skin':plate?'under':coat,[[0,2.3,2.55],[.2,2.9,2.75],[.68,3.72,3.62],[1,3.15,3.15]],7);
    if(!bare){
      b.rings(plate?'darkMetal':'binding',[[.08,2.9,2.95],[.33,3.72,3.7],[.78,4.15,4.0],[.89,3.75,3.8]],7);
      if(plate){
@@ -147,7 +166,7 @@ function arm(b,kind,part,side){
  }
  if(part==='shoulder'){
    if(bare){b.rings('skin',[[-3.1,3.5,3.5],[0,5.1,4.7],[3.1,4.65,4.2],[4.85,2.6,2.7]],7);return;}
-   const w=plate?(side<0?9.15:6.5):5.8;
+   const w=plate?(side<0?9.15:6.5):kind==='leather'?(side<0?8.8:7.2):6.4;
    b.rings(plate?'darkMetal':coat,[[-4.9,w*.78,w*.77],[-3.6,w,w*.9],[-1,w*.96,w*.94],[1,w*.8,w*.77]],8);
    b.rings(plate?'gold':'binding',[[-2.5,w*1.03,w*.97],[-1.3,w*1.08,w]],8);
    b.rings(plate?'ivory':coat,[[-1.24,w*1.085,w],[1.8,w,w*.96],[4.05,w*.71,w*.72],[5.25,2.4,2.65]],8);
@@ -182,7 +201,7 @@ function draw(view,w){
  const yaw=Math.atan2(w.facing.x,w.facing.y),cs=Math.cos(yaw),sn=Math.sin(yaw);
  const gait=w.gait??(w.walking?1:0),time=w.time||0,idle=1-gait;
  const breath=Math.sin(time*1.5),glance=Math.sin(time*.47)*idle;
- const width=look.body==='slim'?.89:look.body==='broad'?1.13:1,unit=window.HoMoWScale.human;
+ const female=look.model==='female',width=(look.body==='slim'?.89:look.body==='broad'?1.13:1)*(female?.88:1),unit=window.HoMoWScale.human*(female?.96:1);
  // The simulation cadence is fixed, so the legs beat a little faster than footstep counts to keep the stride inside the reach of the hip.
  const cadence=s.mounted?1:1.5,phase=(w.footstep||0)*cadence;
  const step=Math.cos(phase)*gait,lateral=Math.sin(phase)*gait,sway=lateral*.75+idle*Math.sin(time*.61)*.55,
@@ -204,7 +223,7 @@ function draw(view,w){
  const pick=(type,key,fallback)=>(R.APPEARANCE[type][key]||fallback).slice(1);
  const palette={skin:({light:'e5b8a2',warm:'d6a18a',bronze:'ab7960',dark:'77503e'})[look.skin]||'dcb197',hair:pick('hair',look.hair,'#513b32'),accent:pick('accent',look.accent,'#77826e'),
    ivory:w.hurt>0?'d99f92':'f0e5cf',linen:'fff1d9',gold:'d7ae6b',darkMetal:'494855',visor:'272633',under:'383941',trouser:'4d4853',boot:'58473e',
-   robe:'796d87',binding:'745641',leather:'a77b55',sclera:'f8e8ce',eye:'34342f',lip:'875f50',flame:'f4bc73',page:'eadcc3'};
+   ochre:'a67438',robe:'ead7ad',binding:'745641',leather:'403932',sclera:'f8e8ce',eye:'34342f',lip:'875f50',flame:'f4bc73',page:'eadcc3'};
  const at=([x,y,z])=>[s.x+(x*cs+z*sn)*unit,(y+bob)*unit,s.y+(-x*sn+z*cs)*unit];
  const place=(parts,offset,scale=[1,1,1],turn=0,pitch=0,lean=0,colors=palette)=>{
    const [x,y,z]=at(offset);
@@ -216,10 +235,10 @@ function draw(view,w){
    figure(name,make,low,[1,l,1],0,Math.atan2(dz,dy),Math.asin(dx/l));
  };
  if(!s.mounted&&view.opt?.shadows!==false)view.draw('orb',s.x,.2,s.y,21*unit,1,13.5*unit,'5a614e');
- const torsoKey='torso/'+kind;
- figure(torsoKey,b=>torso(b,kind),[sway*.22,0,0],[width,1+idle*breath*.016,1],step*.065,gait*.065,bank);
- const headgear=bare?'':out.head||'',headKey=['head',headgear,look.style||'short',look.beard||'none'].join('/');
- figure(headKey,b=>head(b,look,headgear),[sway*.3,breath*idle*.18,0],[1,1,1],-step*.04+glance*.17,Math.sin(time*.8)*idle*.05,bank*.5);
+ const torsoKey='torso/'+kind+(female?'/female':'');
+ figure(torsoKey,b=>torso(b,kind,female),[sway*.22,0,0],[width,1+idle*breath*.016,1],step*.065,gait*.065,bank);
+ const headgear=bare?'':out.head||(kind==='cloth'?'scholar_cowl':kind==='leather'?'hunter_hood':''),headKey=['head',headgear,look.style||'short',look.beard||'none'].join('/');
+ figure(headKey,b=>head(b,look,headgear),[sway*.3,breath*idle*.18,0],[female?.93:1,1,female?.95:1],-step*.04+glance*.17,Math.sin(time*.8)*idle*.05,bank*.5);
  if(!bare&&out.cloak){
    const cape=out.cloak;
    figure(cape,b=>{
@@ -230,7 +249,7 @@ function draw(view,w){
  }
  const feet=bare?'':out.feet||'';
  for(const n of cycle){
-   const d=n.d,hip=[d*6.8*width,30.6,-.55];
+   const d=n.d,hip=[d*(female?8.4:6.8)*width,30.6,-.55];
    const foot=s.mounted?[d*19,4.5,-3]:[d*7.95*width+sway*.18,n.lift-bob,d*1.8+n.fore];
    const ankle=[foot[0],foot[1]+5.2*Math.cos(n.tilt)+.65*Math.sin(n.tilt),foot[2]+5.2*Math.sin(n.tilt)-.65*Math.cos(n.tilt)];
    const delta=ankle.map((v,i)=>v-hip[i]),wanted=Math.hypot(...delta)||1e-4,axis=delta.map(v=>v/wanted);
