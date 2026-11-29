@@ -819,9 +819,10 @@
 .world-hud,.world-coins,.hud-menu,.hud-minimap,.world-actions,.hud-utility{zoom:var(--hud-scale)}
 .hud-free{right:auto!important;bottom:auto!important;transform:none!important}
 .hud-minimap.hud-free{transform:rotate(45deg)!important}
-:root[data-hud-editing] :is(.world-hud,.world-coins,.hud-menu,.hud-minimap,.world-actions,.hud-utility){cursor:move;outline:2px dashed #ead7aa88;outline-offset:3px}
+:root[data-hud-editing] :is(.world-hud,.world-coins,.hud-menu,.hud-minimap,.world-actions,.hud-utility){cursor:move;outline:2px dashed #ead7aa88;outline-offset:3px;touch-action:none;user-select:none}
 :root[data-hud-editing] :is(.world-hud,.world-coins,.hud-menu,.hud-minimap,.world-actions,.hud-utility),:root[data-hud-editing] :is(.world-hud,.world-coins,.hud-menu,.hud-minimap,.world-actions,.hud-utility) *{pointer-events:auto!important}
 .hud-layout-box{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--beta-line);border-radius:8px}
 .hud-layout-box legend{padding:0 6px;font-size:12px;color:var(--beta-gold)}
 .hud-layout-box select,.hud-layout-box button{min-height:34px;padding:4px 10px;border:1px solid var(--beta-line);border-radius:6px;background:var(--beta-panel-soft);color:var(--beta-text)}
 .hud-layout-box button[aria-pressed=true]{border-color:var(--beta-gold);color:var(--beta-gold)}
+.hud-layout-hint{flex:0 0 100%;color:var(--beta-muted);font-size:11px;line-height:1.45}

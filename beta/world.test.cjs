@@ -628,8 +628,10 @@ test('compact HUD release updates beta asset versions without restoring the left
 });
 test('HUD size and position options exist while the region plaque and save footer stay hidden',()=>{
  const hud=fs.readFileSync(path.join(__dirname,'hud.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'world.css'),'utf8'),ui=fs.readFileSync(path.join(__dirname,'client.js'),'utf8');
- for(const token of ['hudScale','hudMoveMode','hudLayoutReset','homow_beta_hud_v1','hud-editing','hud-free'])assert(hud.includes(token),token);
- assert(css.includes('#worldRegion,#worldSaveState{display:none!important}'));assert(css.includes('--hud-scale'));
+ for(const token of ['hudScale','hudMoveMode','hudLayoutReset','homow_beta_hud_v1','hud-editing','hud-free','HUD_SCALES','hudFit','hudPlace'])assert(hud.includes(token),token);
+ assert(hud.includes('HUD_SCALES=[75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150]'));
+ assert(hud.includes("coins.remove();body.append(coins)"));assert(hud.includes('(p.x-r.left)/zoom'));assert(hud.includes('(p.y-r.top)/zoom'));assert(hud.includes('snap?14:0'));
+ assert(css.includes('#worldRegion,#worldSaveState{display:none!important}'));assert(css.includes('--hud-scale'));assert(css.includes('touch-action:none;user-select:none'));
  assert(/function notice\(text\)\{if\(\/торговий день\|котирування ресурсів\/i\.test\(text\)\)return;/.test(ui));
  assert(!ui.includes("'Прогрес збережено · v'"));assert(ui.includes("notice('Браузер не зберіг прогрес.');"));
 });
